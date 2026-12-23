@@ -1,0 +1,920 @@
+<!doctype html>
+<html lang="pl">
+	<head>
+		<meta charset="UTF-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+		<title>WIS Viewer — Offline Android App</title>
+		<meta
+			name="description"
+			content="Minimalistyczna strona pobierania aplikacji WIS Viewer na Androida wraz z instrukcją przygotowania plików baz i zasobów."
+		/>
+		<link rel="shortcut icon" href="icon_source.png" type="image/x-icon" />
+		<style>
+			:root {
+				--bg: #f8fafc;
+				--surface: #ffffff;
+				--surface-alt: #f1f5f9;
+				--text: #0f172a;
+				--muted: #64748b;
+				--border: #e2e8f0;
+				--primary: #1e3a5f;
+				--primary-hover: #152b47;
+				--accent: #15803d;
+				--warn-bg: #fffbeb;
+				--warn-border: #fde68a;
+				--warn-text: #92400e;
+				--radius: 12px;
+				--shadow:
+					0 1px 3px rgba(15, 23, 42, 0.06), 0 6px 20px rgba(15, 23, 42, 0.04);
+			}
+
+			@media (prefers-color-scheme: dark) {
+				:root {
+					--bg: #0b1120;
+					--surface: #111827;
+					--surface-alt: #1e293b;
+					--text: #f1f5f9;
+					--muted: #94a3b8;
+					--border: #1e293b;
+					--primary: #3b82f6;
+					--primary-hover: #2563eb;
+					--accent: #22c55e;
+					--warn-bg: rgba(245, 158, 11, 0.12);
+					--warn-border: rgba(245, 158, 11, 0.35);
+					--warn-text: #fcd34d;
+					--shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
+				}
+			}
+
+			* {
+				box-sizing: border-box;
+				margin: 0;
+				padding: 0;
+			}
+
+			body {
+				font-family:
+					system-ui,
+					-apple-system,
+					BlinkMacSystemFont,
+					'Segoe UI',
+					Roboto,
+					sans-serif;
+				background: var(--bg);
+				color: var(--text);
+				line-height: 1.55;
+				padding: 24px 16px 48px;
+				-webkit-font-smoothing: antialiased;
+			}
+
+			.container {
+				max-width: 720px;
+				margin: 0 auto;
+			}
+
+			header {
+				display: flex;
+				align-items: center;
+				justify-content: space-between;
+				gap: 16px;
+				margin-bottom: 32px;
+			}
+
+			.brand {
+				display: flex;
+				align-items: center;
+				gap: 12px;
+			}
+
+			.brand-badge {
+				width: 40px;
+				height: 40px;
+				border-radius: 10px;
+				background: url(./icon_source.png) center / cover no-repeat;
+			}
+
+			.brand h1 {
+				font-size: 1.15rem;
+				font-weight: 700;
+				letter-spacing: -0.01em;
+			}
+
+			.brand span {
+				display: block;
+				font-size: 0.8rem;
+				color: var(--muted);
+			}
+
+			.lang-toggle {
+				display: inline-flex;
+				border: 1px solid var(--border);
+				background: var(--surface);
+				border-radius: 8px;
+				padding: 3px;
+				gap: 2px;
+			}
+
+			.lang-btn {
+				border: none;
+				background: transparent;
+				color: var(--muted);
+				font-size: 0.78rem;
+				font-weight: 600;
+				padding: 5px 10px;
+				border-radius: 6px;
+				cursor: pointer;
+				transition:
+					background 0.15s,
+					color 0.15s;
+			}
+
+			.lang-btn.active {
+				background: #1e3a5f;
+				color: #ffffff;
+			}
+
+			.card {
+				background: var(--surface);
+				border: 1px solid var(--border);
+				border-radius: var(--radius);
+				padding: 24px;
+				box-shadow: var(--shadow);
+				margin-bottom: 20px;
+			}
+
+			.hero h2 {
+				font-size: 1.5rem;
+				font-weight: 700;
+				letter-spacing: -0.02em;
+				margin-bottom: 8px;
+			}
+
+			.hero p {
+				color: var(--muted);
+				font-size: 0.96rem;
+				margin-bottom: 20px;
+			}
+
+			.actions {
+				display: flex;
+				flex-wrap: wrap;
+				gap: 10px;
+				align-items: center;
+			}
+
+			.btn {
+				display: inline-flex;
+				align-items: center;
+				justify-content: center;
+				gap: 8px;
+				padding: 11px 18px;
+				border-radius: 9px;
+				font-size: 0.92rem;
+				font-weight: 600;
+				text-decoration: none;
+				transition:
+					transform 0.1s,
+					background 0.15s,
+					border-color 0.15s;
+				cursor: pointer;
+				border: 1px solid transparent;
+			}
+
+			.btn:active {
+				transform: translateY(1px);
+			}
+
+			.btn-primary {
+				background: #1e3a5f;
+				color: #ffffff;
+			}
+
+			.btn-primary:hover {
+				background: #152b47;
+			}
+
+			.btn-secondary {
+				background: var(--surface-alt);
+				color: var(--text);
+				border-color: var(--border);
+			}
+
+			.btn-secondary:hover {
+				border-color: var(--muted);
+			}
+
+			.btn-sm {
+				padding: 7px 12px;
+				font-size: 0.82rem;
+				border-radius: 7px;
+				white-space: nowrap;
+			}
+
+			.meta-row {
+				display: flex;
+				flex-wrap: wrap;
+				gap: 14px;
+				margin-top: 14px;
+				font-size: 0.82rem;
+				color: var(--muted);
+			}
+
+			.section-title {
+				font-size: 1rem;
+				font-weight: 700;
+				margin-bottom: 6px;
+			}
+
+			.section-sub {
+				font-size: 0.88rem;
+				color: var(--muted);
+				margin-bottom: 16px;
+			}
+
+			.tabs {
+				display: flex;
+				flex-wrap: wrap;
+				gap: 8px;
+				margin-bottom: 16px;
+			}
+
+			.tab-btn {
+				border: 1px solid var(--border);
+				background: var(--surface-alt);
+				color: var(--text);
+				padding: 7px 14px;
+				border-radius: 999px;
+				font-size: 0.84rem;
+				font-weight: 600;
+				cursor: pointer;
+			}
+
+			.tab-btn.active {
+				background: #1e3a5f;
+				color: #ffffff;
+				border-color: #1e3a5f;
+			}
+
+			.tab-btn:disabled {
+				opacity: 0.45;
+				cursor: not-allowed;
+				background: var(--surface-alt);
+				color: var(--muted);
+				border-color: var(--border);
+			}
+
+			.file-list {
+				display: grid;
+				gap: 10px;
+			}
+
+			.file-item {
+				display: flex;
+				align-items: center;
+				justify-content: space-between;
+				gap: 14px;
+				padding: 14px;
+				border: 1px solid var(--border);
+				border-radius: 10px;
+				background: var(--bg);
+			}
+
+			.file-info {
+				min-width: 0;
+			}
+
+			.file-name {
+				font-size: 0.92rem;
+				font-weight: 600;
+				display: flex;
+				align-items: center;
+				flex-wrap: wrap;
+				gap: 8px;
+			}
+
+			.badge {
+				font-size: 0.7rem;
+				font-weight: 600;
+				padding: 2px 7px;
+				border-radius: 999px;
+				background: var(--surface-alt);
+				color: var(--muted);
+				border: 1px solid var(--border);
+			}
+
+			.badge-req {
+				color: var(--accent);
+				border-color: rgba(21, 128, 61, 0.35);
+				background: rgba(21, 128, 61, 0.08);
+			}
+
+			.file-meta {
+				font-size: 0.8rem;
+				color: var(--muted);
+				margin-top: 3px;
+				word-break: break-word;
+			}
+
+			.steps {
+				list-style: none;
+				display: grid;
+				gap: 10px;
+				counter-reset: step;
+			}
+
+			.steps li {
+				counter-increment: step;
+				display: flex;
+				gap: 12px;
+				align-items: flex-start;
+				font-size: 0.9rem;
+			}
+
+			.steps li::before {
+				content: counter(step);
+				width: 24px;
+				height: 24px;
+				border-radius: 50%;
+				background: var(--surface-alt);
+				border: 1px solid var(--border);
+				color: var(--text);
+				font-weight: 700;
+				font-size: 0.78rem;
+				display: grid;
+				place-items: center;
+				flex-shrink: 0;
+				margin-top: 1px;
+			}
+
+			footer {
+				text-align: center;
+				font-size: 0.79rem;
+				color: var(--muted);
+				margin-top: 28px;
+				padding: 0 8px;
+			}
+
+			footer p + p {
+				margin-top: 6px;
+			}
+
+			code {
+				font-family:
+					ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+				font-size: 0.85em;
+				background: var(--surface-alt);
+				padding: 1px 5px;
+				border-radius: 4px;
+			}
+
+			@media (max-width: 520px) {
+				.file-item {
+					flex-direction: column;
+					align-items: stretch;
+				}
+				.file-item .btn {
+					width: 100%;
+				}
+				header {
+					align-items: flex-start;
+				}
+			}
+		</style>
+	</head>
+	<body>
+		<div class="container">
+			<header>
+				<div class="brand">
+					<div class="brand-badge"></div>
+					<div>
+						<h1 id="app-title">WIS Viewer</h1>
+						<span id="app-subtitle">Offline Android Reader</span>
+					</div>
+				</div>
+				<div class="lang-toggle" role="group" aria-label="Language">
+					<button class="lang-btn active" data-lang="pl" type="button">
+						PL
+					</button>
+					<button class="lang-btn" data-lang="en" type="button">EN</button>
+				</div>
+			</header>
+
+			<main>
+				<section class="card hero">
+					<h2 id="hero-heading">
+						Przeglądarka dokumentacji offline na Androida
+					</h2>
+					<p id="hero-desc">
+						Lekka aplikacja bez reklam i bez połączenia z internetem do
+						przeglądania indeksów, schematów oraz drzew diagnostycznych
+						FaultTrace z własnych plików lokalnych.
+					</p>
+					<div class="actions">
+						<a
+							id="apk-link"
+							class="btn btn-primary"
+							href="#"
+							target="_blank"
+							rel="noopener noreferrer"
+						>
+							<span id="apk-btn-label">Pobierz APK (GitHub Releases)</span>
+						</a>
+						<a
+							id="repo-link"
+							class="btn btn-secondary"
+							href="#"
+							target="_blank"
+							rel="noopener noreferrer"
+						>
+							<span id="repo-btn-label">Kod źródłowy / zmiany</span>
+						</a>
+					</div>
+					<div class="meta-row" id="app-meta"></div>
+				</section>
+
+				<section class="card">
+					<h3 class="section-title" id="files-title">
+						Składniki danych (bazy i archiwa)
+					</h3>
+					<p class="section-sub" id="files-sub">
+						Aplikacja APK nie zawiera żadnych materiałów serwisowych. Po
+						instalacji wskaż własne pliki przygotowane dla wybranego profilu.
+					</p>
+
+					<div class="tabs" id="profile-tabs" role="tablist"></div>
+					<div class="file-list" id="file-list"></div>
+
+					<div class="notice" id="host-notice"></div>
+				</section>
+
+				<section class="card">
+					<h3 class="section-title" id="install-title">
+						Jak uruchomić w 3 krokach
+					</h3>
+					<ol class="steps" id="install-steps"></ol>
+				</section>
+			</main>
+
+			<footer>
+				<p id="disclaimer-text"></p>
+				<p id="updated-text"></p>
+			</footer>
+		</div>
+
+		<script>
+			const CONFIG = {
+				appName: 'WIS Viewer',
+				version: 'v1.0.4',
+				minAndroid: 'Android 8.0+',
+				lastUpdated: '23-12-2026',
+				githubReleaseUrl: 'https://github.com/IroneQu/WIS-Viewer/releases',
+				githubRepoUrl: 'https://github.com/IroneQu/WIS-Viewer',
+				apkSha256: '',
+
+				profiles: [
+					{
+						id: '93og',
+						label: '9-3 OG',
+						available: false,
+						files: [
+							{
+								slot: 'DB',
+								name: 'wis_93og.db',
+								required: true,
+								descPl: 'Baza indeksów i wyszukiwarki (SQLite)',
+								descEn: 'Index and search database (SQLite)',
+								size: '~XXX MB',
+								sha256: '',
+								url: '',
+							},
+							{
+								slot: 'ZIP',
+								name: 'wis_93og_assets.zip',
+								required: true,
+								descPl: 'Archiwum procedur HTML i rysunków',
+								descEn: 'HTML procedures and diagrams archive',
+								size: '~XXX MB',
+								sha256: '',
+								url: '',
+							},
+							{
+								slot: 'FT_DB',
+								name: 'ft_93og.db',
+								required: false,
+								descPl: 'FaultTrace — drzewa diagnostyczne DTC',
+								descEn: 'FaultTrace — DTC troubleshooting trees',
+								size: '~XXX MB',
+								sha256: '',
+								url: '',
+							},
+						],
+					},
+					{
+						id: '93ng',
+						label: '9-3 NG',
+						available: true,
+						files: [
+							{
+								slot: 'DB',
+								name: 'wis_93ng.db',
+								required: true,
+								descPl: 'Baza indeksów i wyszukiwarki (SQLite)',
+								descEn: 'Index and search database (SQLite)',
+								size: '~154 MB',
+								sha256: '',
+								url: 'https://vikingfile.com/f/fJ4oVVvUAQ',
+							},
+							{
+								slot: 'ZIP',
+								name: 'wis_93ng_assets.zip',
+								required: true,
+								descPl: 'Archiwum procedur HTML i rysunków',
+								descEn: 'HTML procedures and diagrams archive',
+								size: '~555 MB',
+								sha256: '',
+								url: 'https://vikingfile.com/f/mZ7AVn9V3d',
+							},
+							{
+								slot: 'FT_DB',
+								name: 'ft_93ng.db',
+								required: false,
+								descPl: 'FaultTrace — drzewa diagnostyczne DTC',
+								descEn: 'FaultTrace — DTC troubleshooting trees',
+								size: '~164 MB',
+								sha256: '',
+								url: 'https://vikingfile.com/f/M7ODXlW47o',
+							},
+						],
+					},
+					{
+						id: '95og',
+						label: '9-5 OG',
+						available: true,
+						files: [
+							{
+								slot: 'DB',
+								name: 'wis_95og.db',
+								required: true,
+								descPl: 'Baza indeksów i wyszukiwarki (SQLite)',
+								descEn: 'Index and search database (SQLite)',
+								size: '~157 MB',
+								sha256: '',
+								url: 'https://vikingfile.com/f/MReifieW0u',
+							},
+							{
+								slot: 'ZIP',
+								name: 'wis_95og_assets.zip',
+								required: true,
+								descPl: 'Archiwum procedur HTML i rysunków',
+								descEn: 'HTML procedures and diagrams archive',
+								size: '~465 MB',
+								sha256: '',
+								url: 'https://vikingfile.com/f/3S5X5uMukZ',
+							},
+							{
+								slot: 'FT_DB',
+								name: 'ft_95og.db',
+								required: false,
+								descPl: 'FaultTrace — drzewa diagnostyczne DTC',
+								descEn: 'FaultTrace — DTC troubleshooting trees',
+								size: '~112 MB',
+								sha256: '',
+								url: 'https://vikingfile.com/f/5AaOtxEQRP',
+							},
+						],
+					},
+					{
+						id: '95ng',
+						label: '9-5 NG',
+						available: false,
+						files: [
+							{
+								slot: 'DB',
+								name: 'wis_95ng.db',
+								required: true,
+								descPl: 'Baza indeksów i wyszukiwarki (SQLite)',
+								descEn: 'Index and search database (SQLite)',
+								size: '~XXX MB',
+								sha256: '',
+								url: '',
+							},
+							{
+								slot: 'ZIP',
+								name: 'wis_95ng_assets.zip',
+								required: true,
+								descPl: 'Archiwum procedur HTML i rysunków',
+								descEn: 'HTML procedures and diagrams archive',
+								size: '~XXX MB',
+								sha256: '',
+								url: '',
+							},
+						],
+					},
+					{
+						id: '92x',
+						label: '9-2X',
+						available: false,
+						files: [
+							{
+								slot: 'DB',
+								name: 'wis_92x.db',
+								required: true,
+								descPl: 'Baza indeksów i wyszukiwarki (SQLite)',
+								descEn: 'Index and search database (SQLite)',
+								size: '~XXX MB',
+								sha256: '',
+								url: '',
+							},
+							{
+								slot: 'ZIP',
+								name: 'wis_92x_assets.zip',
+								required: true,
+								descPl: 'Archiwum procedur HTML i rysunków',
+								descEn: 'HTML procedures and diagrams archive',
+								size: '~XXX MB',
+								sha256: '',
+								url: '',
+							},
+							{
+								slot: 'FT_DB',
+								name: 'ft_92x.db',
+								required: false,
+								descPl: 'FaultTrace — drzewa diagnostyczne DTC',
+								descEn: 'FaultTrace — DTC troubleshooting trees',
+								size: '~XXX MB',
+								sha256: '',
+								url: '',
+							},
+						],
+					},
+					{
+						id: '94x',
+						label: '9-4X',
+						available: false,
+						files: [
+							{
+								slot: 'DB',
+								name: 'wis_94x.db',
+								required: true,
+								descPl: 'Baza indeksów i wyszukiwarki (SQLite)',
+								descEn: 'Index and search database (SQLite)',
+								size: '~XXX MB',
+								sha256: '',
+								url: '',
+							},
+							{
+								slot: 'ZIP',
+								name: 'wis_94x_assets.zip',
+								required: true,
+								descPl: 'Archiwum procedur HTML i rysunków',
+								descEn: 'HTML procedures and diagrams archive',
+								size: '~XXX MB',
+								sha256: '',
+								url: '',
+							},
+							{
+								slot: 'FT_DB',
+								name: 'ft_94x.db',
+								required: false,
+								descPl: 'FaultTrace — drzewa diagnostyczne DTC',
+								descEn: 'FaultTrace — DTC troubleshooting trees',
+								size: '~XXX MB',
+								sha256: '',
+								url: '',
+							},
+						],
+					},
+					{
+						id: '900',
+						label: '900',
+						available: false,
+						files: [
+							{
+								slot: 'DB',
+								name: 'wis_900.db',
+								required: true,
+								descPl: 'Baza indeksów i wyszukiwarki (SQLite)',
+								descEn: 'Index and search database (SQLite)',
+								size: '~XXX MB',
+								sha256: '',
+								url: '',
+							},
+							{
+								slot: 'ZIP',
+								name: 'wis_900_assets.zip',
+								required: true,
+								descPl: 'Archiwum procedur HTML i rysunków',
+								descEn: 'HTML procedures and diagrams archive',
+								size: '~XXX MB',
+								sha256: '',
+								url: '',
+							},
+							{
+								slot: 'FT_DB',
+								name: 'ft_900.db',
+								required: false,
+								descPl: 'FaultTrace — drzewa diagnostyczne DTC',
+								descEn: 'FaultTrace — DTC troubleshooting trees',
+								size: '~XXX MB',
+								sha256: '',
+								url: '',
+							},
+						],
+					},
+				],
+			};
+
+			const I18N = {
+				pl: {
+					subtitle: 'Czytnik offline dla Androida',
+					heroHeading: 'Przeglądarka dokumentacji offline na Androida',
+					heroDesc:
+						'Minimalistyczna aplikacja do przeglądania indeksów, schematów oraz drzew diagnostycznych FaultTrace w trybie offline — bez reklam i zbierania danych.',
+					apkBtn: 'Pobierz APK (GitHub Releases)',
+					repoBtn: 'Kod źródłowy / zmiany',
+					versionLabel: 'Wersja',
+					filesTitle: 'Składniki danych (bazy i archiwa)',
+					filesSub:
+						'Plik APK zawiera wyłącznie sam czytnik. Po instalacji wybierz odpowiednie pliki dla wybranego modelu.',
+					required: 'Wymagany',
+					optional: 'Opcjonalny',
+					downloadBtn: 'Pobierz plik',
+					ownFileBtn: 'Brak linku (własny plik)',
+
+					installTitle: 'Jak uruchomić w 3 krokach',
+					steps: [
+						'Pobierz i zainstaluj najnowszy plik APK z GitHub Releases.',
+						'Umieść pliki bazy indeksów (.db), archiwum zasobów (.zip) oraz opcjonalny plik FaultTrace (.db) w pamięci telefonu.',
+						'Otwórz aplikację, wybierz profil pojazdu i wskaż pliki w ekranie konfiguracji (lub później przez ikonę ⚙).',
+					],
+					disclaimer:
+						'Projekt niezależny, niepowiązany z Saab AB, General Motors ani Hedin Parts and Logistics AB. Aplikacja jest wyłącznie narzędziem do lokalnego przeglądania plików dostarczonych przez użytkownika.',
+					updated: 'Ostatnia aktualizacja strony:',
+				},
+				en: {
+					subtitle: 'Offline Android Reader',
+					heroHeading: 'Offline service documentation viewer for Android',
+					heroDesc:
+						'A lightweight, ad-free offline viewer for browsing indexes, diagrams, and FaultTrace diagnostic trees from your own local files.',
+					apkBtn: 'Download APK (GitHub Releases)',
+					repoBtn: 'Source / changelog',
+					versionLabel: 'Version',
+					filesTitle: 'Data components (databases & archives)',
+					filesSub:
+						'The APK ships only the viewer app itself. After installing, point it to the matching local files for your vehicle profile.',
+					required: 'Required',
+					optional: 'Optional',
+					downloadBtn: 'Download file',
+					ownFileBtn: 'No mirror (use own file)',
+					installTitle: 'Setup in 3 steps',
+					steps: [
+						'Download and install the latest APK from GitHub Releases.',
+						'Copy the index database (.db), assets archive (.zip), and optional FaultTrace database (.db) to your device storage.',
+						'Open the app, select the vehicle profile, and pick the files on the setup screen (or later via the ⚙ icon).',
+					],
+					disclaimer:
+						'Independent project not affiliated with Saab AB, General Motors, or Hedin Parts and Logistics AB. The app is solely a local viewer for user-supplied files.',
+					updated: 'Last updated:',
+				},
+			};
+
+			let currentLang =
+				navigator.language && navigator.language.toLowerCase().startsWith('pl')
+					? 'pl'
+					: 'en';
+			let currentProfileId = (
+				CONFIG.profiles.find((p) => p.available !== false) || CONFIG.profiles[0]
+			).id;
+
+			function el(tag, className, text) {
+				const node = document.createElement(tag);
+				if (className) node.className = className;
+				if (text !== undefined) node.textContent = text;
+				return node;
+			}
+
+			function render() {
+				const t = I18N[currentLang];
+				document.documentElement.lang = currentLang;
+				document.getElementById('app-title').textContent = CONFIG.appName;
+				document.getElementById('app-subtitle').textContent = t.subtitle;
+				document.getElementById('hero-heading').textContent = t.heroHeading;
+				document.getElementById('hero-desc').textContent = t.heroDesc;
+				document.getElementById('apk-link').href = CONFIG.githubReleaseUrl;
+				document.getElementById('apk-btn-label').textContent = t.apkBtn;
+				document.getElementById('repo-link').href = CONFIG.githubRepoUrl;
+				document.getElementById('repo-btn-label').textContent = t.repoBtn;
+
+				const meta = document.getElementById('app-meta');
+				meta.innerHTML = '';
+				meta.appendChild(
+					el('span', '', `${t.versionLabel}: ${CONFIG.version}`),
+				);
+				meta.appendChild(el('span', '', CONFIG.minAndroid));
+				if (CONFIG.apkSha256) {
+					const s = el('span', '');
+					s.textContent = 'SHA-256: ';
+					s.appendChild(el('code', '', CONFIG.apkSha256.slice(0, 16) + '…'));
+					meta.appendChild(s);
+				}
+
+				document.getElementById('files-title').textContent = t.filesTitle;
+				document.getElementById('files-sub').textContent = t.filesSub;
+				document.getElementById('install-title').textContent = t.installTitle;
+				document.getElementById('disclaimer-text').textContent = t.disclaimer;
+				document.getElementById('updated-text').textContent =
+					`${t.updated} ${CONFIG.lastUpdated}`;
+
+				// Language buttons
+				document.querySelectorAll('.lang-btn').forEach((btn) => {
+					btn.classList.toggle('active', btn.dataset.lang === currentLang);
+				});
+
+				// Profile tabs
+				const tabsEl = document.getElementById('profile-tabs');
+				tabsEl.innerHTML = '';
+				CONFIG.profiles.forEach((p) => {
+					const isAvailable = p.available !== false;
+					const btn = el(
+						'button',
+						'tab-btn' +
+							(p.id === currentProfileId && isAvailable ? ' active' : ''),
+						p.label,
+					);
+					btn.type = 'button';
+					btn.disabled = !isAvailable;
+					btn.setAttribute('role', 'tab');
+					btn.setAttribute(
+						'aria-selected',
+						String(p.id === currentProfileId && isAvailable),
+					);
+					if (isAvailable) {
+						btn.addEventListener('click', () => {
+							currentProfileId = p.id;
+							render();
+						});
+					} else {
+						btn.title =
+							currentLang === 'pl' ? 'Niedostępne' : 'Not available yet';
+					}
+					tabsEl.appendChild(btn);
+				});
+
+				// Files
+				const profile =
+					CONFIG.profiles.find((p) => p.id === currentProfileId) ||
+					CONFIG.profiles[0];
+				const listEl = document.getElementById('file-list');
+				listEl.innerHTML = '';
+				profile.files.forEach((f) => {
+					const row = el('div', 'file-item');
+					const info = el('div', 'file-info');
+					const nameRow = el('div', 'file-name');
+					nameRow.appendChild(el('code', '', f.name));
+					nameRow.appendChild(
+						el(
+							'span',
+							f.required ? 'badge badge-req' : 'badge',
+							f.required ? t.required : t.optional,
+						),
+					);
+					info.appendChild(nameRow);
+
+					const desc = currentLang === 'pl' ? f.descPl : f.descEn;
+					const metaParts = [desc, f.size].filter(Boolean);
+					if (f.sha256) metaParts.push(`SHA-256: ${f.sha256.slice(0, 12)}…`);
+					info.appendChild(el('div', 'file-meta', metaParts.join(' · ')));
+
+					row.appendChild(info);
+
+					if (f.url) {
+						const a = el('a', 'btn btn-secondary btn-sm', t.downloadBtn);
+						a.href = f.url;
+						a.target = '_blank';
+						a.rel = 'noopener noreferrer';
+						row.appendChild(a);
+					} else {
+						const span = el('span', 'badge', t.ownFileBtn);
+						row.appendChild(span);
+					}
+
+					listEl.appendChild(row);
+				});
+
+				// Install steps
+				const stepsEl = document.getElementById('install-steps');
+				stepsEl.innerHTML = '';
+				t.steps.forEach((text) => stepsEl.appendChild(el('li', '', text)));
+			}
+
+			document.querySelectorAll('.lang-btn').forEach((btn) => {
+				btn.addEventListener('click', () => {
+					currentLang = btn.dataset.lang;
+					render();
+				});
+			});
+
+			render();
+		</script>
+	</body>
+</html>
